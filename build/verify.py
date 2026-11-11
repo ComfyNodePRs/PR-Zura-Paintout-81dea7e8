@@ -4,6 +4,7 @@ import ast
 import hashlib
 import json
 import re
+import runpy
 import tomllib
 from urllib.parse import unquote
 
@@ -28,7 +29,9 @@ def main():
         text = file.read_text(encoding='utf-8-sig')
         check(not any(marker in text for marker in ('\u00c2\u00b7', '\u00e2\u20ac', '\ufffd')),
               'corrupted interface text: ' + str(file.relative_to(ROOT)))
-    check('WEB_DIRECTORY = "./app"' in (ROOT / '__init__.py').read_text(encoding='utf-8'), 'frontend registration')
+    retired = runpy.run_path(str(ROOT / "__init__.py"))
+    check(retired["NODE_CLASS_MAPPINGS"] == {} and retired["NODE_DISPLAY_NAME_MAPPINGS"] == {}, "retired pack must not shadow Studio nodes")
+    check("WEB_DIRECTORY" not in retired, "retired pack must not register a separate frontend")
     check((ROOT / 'app/assets/fonts/Manrope-OFL.txt').is_file(), 'font licence')
     check((ROOT / 'app/assets/icons/Lucide-LICENSE.txt').is_file(), 'icon licence')
     metadata = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
@@ -78,7 +81,7 @@ def main():
                 if isinstance(value, list):
                     check(len(value) == 2 and value[0] in graph and isinstance(value[1], int), 'HDR API connection')
     print(f'PASS: {len(manifest["files"])} file hashes, Python syntax, local documentation links, licences, '
-          'frontend registration, two native templates and four API graph structures. No GPU inference performed.')
+          'retired entry isolation, two native templates and four API graph structures. No GPU inference performed.')
 
 
 if __name__ == '__main__':

@@ -1,3 +1,7 @@
+## 11 November 2026: standalone retirement
+
+Paintout is maintained inside Zura Studio in ComfyUI_zura_nodes. The standalone entry now registers no nodes, routes or frontend. Historical code, licences and workflows remain available; no project data is deleted. Use Zura Studio > Video > Paintout / clean plate.
+
 # 0.1.3: paint-layer retry and blending
 
 Removing paint layers keeps the effective mask ready to retry. Adds adjacent brightness and blend controls, conservative exposure matching for new generations and opaque coverage at physical frame edges.
